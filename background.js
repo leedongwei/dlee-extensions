@@ -129,7 +129,7 @@ async function probe(tabId, key) {
   try {
     info = await withReferer(item.referer, () => READERS[item.kind](item, signal));
   } catch (e) {
-    info = { error: signal.aborted ? 'Timed out' : shortError(e) };
+    info = { error: signal.aborted ? 'Timed out' : shortError(e, 60) };
     console.warn('[Stream Grabber] probe failed:', item.url, info.error, e);
   }
   const cur = tabs.get(tabId)?.get(key);

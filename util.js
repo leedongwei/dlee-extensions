@@ -85,14 +85,16 @@ function fmtDur(s) {
 const fmtSize = (size) => (size ? (size.exact ? '' : '≈ ') + fmtBytes(size.bytes) : null);
 
 // Short, human reason for a failure: "Timed out", "HTTP 403", "Not a playlist", ...
-function shortError(e) {
+// Other messages are kept whole unless maxLen is given (the popup's cards are narrow;
+// the download page's log has room for the full text).
+function shortError(e, maxLen = Infinity) {
   if (e?.name === 'TimeoutError') return 'Timed out';
   const msg = String(e?.message || e);
   const http = msg.match(/HTTP \d+/);
   if (http) return http[0];
   if (/Not an M3U8/i.test(msg)) return 'Not a playlist';
   if (e?.name === 'TypeError') return 'Network error'; // fetch() network failures
-  return msg.length > 60 ? msg.slice(0, 57) + '…' : msg;
+  return msg.length > maxLen ? msg.slice(0, maxLen - 3) + '…' : msg;
 }
 
 // --- Referer / Origin header rule -------------------------------------------

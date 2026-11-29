@@ -232,6 +232,7 @@ test('short errors', () => {
   assert.equal(shortError(new Error('Not an M3U8 playlist')), 'Not a playlist');
   assert.equal(shortError(new TypeError('Failed to fetch')), 'Network error');
   assert.equal(shortError('boom'), 'boom');
-  assert.equal(shortError(new Error('x'.repeat(60))), 'x'.repeat(60), '60 characters fit');
-  assert.equal(shortError(new Error('x'.repeat(100))), 'x'.repeat(57) + '…');
+  assert.equal(shortError(new Error('x'.repeat(100))), 'x'.repeat(100), 'kept whole by default');
+  assert.equal(shortError(new Error('x'.repeat(60)), 60), 'x'.repeat(60), '60 characters fit');
+  assert.equal(shortError(new Error('x'.repeat(100)), 60), 'x'.repeat(57) + '…');
 });
