@@ -1,0 +1,10 @@
+/* Keeps the page invisible for the few milliseconds it takes to read the saved
+   usernames, so they never flash up. content.js sets the attribute. The animation
+   shows the page after a second anyway, in case the script fails. */
+html:not([data-reddit-stealth-ready]) body {
+  opacity: 0;
+  animation: reddit-stealth-reveal 0s 1s forwards;
+}
+@keyframes reddit-stealth-reveal {
+  to { opacity: 1; }
+}

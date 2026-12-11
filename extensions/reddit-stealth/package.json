@@ -1,0 +1,11 @@
+{
+  "name": "reddit-stealth",
+  "private": true,
+  "description": "Chrome extension that hides your own username on Reddit.",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

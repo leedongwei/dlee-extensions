@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Reddit Stealth</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <form id="form">
+      <label for="names">Usernames to hide</label>
+      <textarea id="names" rows="4" spellcheck="false" autocomplete="off" aria-describedby="hint"></textarea>
+      <p id="hint">One per line. The account you're logged in to is added automatically.</p>
+      <footer>
+        <span id="status" role="status"></span>
+        <button>Save</button>
+      </footer>
+    </form>
+    <script src="mask.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
