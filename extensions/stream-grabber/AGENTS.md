@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Notes for anyone (human or agent) changing Stream Grabber. The README covers what the extension does for users. This file covers how to work on it. Commit and versioning rules, and everything else shared by all extensions, are in the [root AGENTS.md](../../AGENTS.md). Paths and commands here are relative to this folder.
+How to work on Stream Grabber. The README covers what it does for users, and the [root AGENTS.md](../../AGENTS.md) has the rules shared by all extensions, including commits and versioning. Paths and commands here are relative to this folder.
 
 ## The codebase in one minute
 
@@ -23,8 +23,8 @@ A Manifest V3 Chrome extension with **no build step and no dependencies**. Every
 1. Put pure logic (parsing, naming, formatting, sizes) in `util.js` or `hls.js`, so it can be unit tested without stubs. Put wiring in the context's own file.
 2. Messages shown to users are short and plain. Errors go through `shortError()` ("Timed out", "HTTP 403", "Network error"). The download page writes to its log with `log(msg, 'warn' | 'err' | 'ok')`.
 3. Every network request needs a time limit (`AbortSignal.timeout`), so a server that never answers can't stall anything. The probe queue runs one probe at a time, because the probes share one header rule.
-4. Add or update tests in the same change (see below), and update the README when users would notice the change. Its Tests section lists what each test file covers.
-5. Run `npm test`. It must pass and stay fast (about 2 s today).
+4. Add or update tests in the same change (see below), and update the README when users would notice the change. Keep the table under Tests current.
+5. Run `npm test`. It must pass and stay fast (a few seconds).
 6. Commit as the root `AGENTS.md` describes, and bump the version when it says to.
 
 ## Tests
@@ -46,9 +46,9 @@ A Manifest V3 Chrome extension with **no build step and no dependencies**. Every
 - **Test each behaviour once, at the lowest layer that has it.** Formatting, message wording and parsing belong in `unit.test.mjs`. Page tests check the wiring only: that the right helper is called and its result reaches the screen. Assert loosely there (`/encryption \(DRM\)/`, not the whole string). Before adding a test, search the suite for the behaviour: `grep -rn "<function or message>" tests/`. If it is already covered, extend that test.
 - **Group by concern, not by input.** For example, all detection filters are in one test, and all the ways a tab gets cleared are in one test.
 - **Use the shared helpers.** Don't copy `plain`, the fake DOM or polling loops into a test file. Add new helpers to `tests/fixtures/`.
-- **Check the bytes, not just "it finished".** Download tests compare the saved file with what the server sent (`sameBytes`). That is how ordering, decryption and range bugs show up.
+- **Check the bytes, not just "it finished".** Download tests compare the saved file with what the server sent (`sameBytes`, not `deepEqual`, which prints megabytes of diff on failure). That is how ordering, decryption and range bugs show up. Parallel MP4 tests need a file bigger than one 4 MB part.
 - **Prove a new test can fail.** Break the code it protects (delete the line, flip the condition), watch the test fail, then restore the code. Do this for any test that guards a regression.
-- **When a new test fails, decide which side is wrong.** Most first failures in this session were mistakes in the test (wrong expected range, a cross-realm compare, a too-short wait), not bugs. If the code's behaviour is reasonable, fix the expectation and say what you pinned.
+- **When a new test fails, decide which side is wrong.** Check the test first for a wrong expected range, a cross-realm compare or a too-short wait. If the code's behaviour is reasonable, fix the expectation and say what you pinned.
 
 ### Pitfalls of running the extension in Node's VM
 
@@ -63,5 +63,3 @@ A Manifest V3 Chrome extension with **no build step and no dependencies**. Every
 - **Timers:** a page timer left running keeps `node --test` alive (the popup's 1.6 s toast). Pass the VM an `unref`'d `setTimeout`.
 - **Time limits:** `background.test.mjs` replaces `PROBE_TIMEOUT_MS` in the source with 400 ms. Make other limits short the same way, rather than waiting the real time.
 - **Downloads:** `chrome.downloads.download` gets a `blob:` URL. Read it in the stub with `resolveObjectURL` from `node:buffer`. For files, `showSaveFilePicker` is replaced by `fakePicker` in `download.test.mjs`, which records the options, the renames and every write.
-- **Big buffers:** use `sameBytes` (or `Buffer.equals`) rather than `deepEqual` on multi-megabyte data, so a failure doesn't print megabytes of diff. Parallel MP4 tests need a file bigger than one 4 MB part.
-- **String sorts:** sort `Range` headers by their numeric offset, not as strings.
