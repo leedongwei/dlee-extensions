@@ -1,9 +1,12 @@
 {
-  "name": "stream-grabber",
+  "name": "dlee-extensions",
   "private": true,
-  "description": "Chrome extension that detects HLS (.m3u8) streams and MP4 files and downloads them.",
+  "description": "Personal browser extensions, one folder each under extensions/.",
+  "workspaces": [
+    "extensions/*"
+  ],
   "scripts": {
-    "test": "node --test tests/"
+    "test": "npm test --workspaces --if-present"
   },
   "engines": {
     "node": ">=20"
